@@ -1,0 +1,15 @@
+# Level 5 - Introduce fixed charges
+!name=Fixed Charges
+!solutionpos=570.12195, 789.6341
+!solutionpos=102.13414, 477.1341
+
+type=Puck
+charge=1.0
+position=150,500
+
+type=Goal
+bounds=1100,500,50,100
+
+type=Charge
+charge=1.0
+position=600,500

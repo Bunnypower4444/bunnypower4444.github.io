@@ -1,0 +1,48 @@
+# Level 11 - external electric and magnetic fields at same time
+!name=Electric and Magnetic Fields
+
+# counterclockwise solution
+#   both positive
+!solutionpos=157.0121, 536.5853
+!solutionpos=978.6586, 525.91455
+
+# clockwise solution
+#   positive
+!solutionpos=1083.8416, 521.3414
+#   negative
+!solutionpos=146.34137, 466.4634
+
+type=Puck
+charge=1.0
+position=150,500
+
+type=Goal
+bounds=1100,500,50,100
+
+type=Wall
+bounds=405,300,20,400
+
+type=Wall
+bounds=825,300,20,400
+
+type=Wall
+bounds=405,280,440,20
+
+type=Wall
+bounds=405,700,440,20
+
+type=UniformBField
+bounds=0,0,625,550
+strength=-100
+
+type=UniformEField
+bounds=0,450,625,550
+strength=70712,-70712
+
+type=UniformBField
+bounds=625,450,625,550
+strength=100
+
+type=UniformEField
+bounds=625,0,625,550
+strength=-70712,70712

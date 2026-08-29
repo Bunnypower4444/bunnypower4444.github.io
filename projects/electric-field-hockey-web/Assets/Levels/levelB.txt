@@ -1,0 +1,25 @@
+# Level 2 - Difficulty 2: two staggered vertical walls
+# PhET Level 2
+!name=Walls
+
+!solutionpos=464.93903, 460.36578
+!solutionpos=463.4146, 788.10974
+!solutionpos=765.2439, 542.68286
+!solutionpos=974.0853, 548.78046
+!solutionpos=762.1952, 204.26828
+!solutionpos=24.390337, 579.26825
+
+type=Puck
+charge=1.0
+position=150,500
+
+type=Goal
+bounds=1100,500,50,100
+
+# Upper wall, left side
+type=Wall
+bounds=455,450,20,350
+
+# Lower wall, right side
+type=Wall
+bounds=755,200,20,350
