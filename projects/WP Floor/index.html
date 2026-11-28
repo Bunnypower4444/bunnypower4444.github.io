@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<!-- NOTE TO SELF: Change to url when pushing updates to repo for this file-->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.js"></script>
+	<link rel="stylesheet" type="text/css" href="style.css">
+	<meta charset="utf-8" />
+	<title>WP Floor 676767676767676767</title>
+
+</head>
+
+<body>
+	<main>
+		<label for="floorType">Floor Type</label>
+		<select class="enum" enum="FloorType" selected="0" id="floorType" oninput="floorTypeChanged(Number(this.value));">
+		</select>
+
+		<div class="floorSettings" id="Restaurant">
+			<span>
+				<label for="tileDiagonal">Tile Diagonal (ft)</label>
+				<input type="number" id="tileDiagonal">
+			</span>
+
+			<span>
+				<label for="bgDark">Dark Tile Background Color</label>
+				<input type="color" id="bgDark">
+			</span>
+
+			<span>
+				<label for="bgLight">Light Tile Background Color</label>
+				<input type="color" id="bgLight">
+			</span>
+
+			<span>
+				<label for="ringColorDark">Dark Ring Color</label>
+				<input type="color" id="ringColorDark">
+			</span>
+
+			<span>
+				<label for="ringColorLight">Light Ring Color</label>
+				<input type="color" id="ringColorLight">
+			</span>
+
+			<span>
+				<label for="ringToGapRatioDark">Dark Ring to Gap Ratio</label>
+				<input type="number" id="ringToGapRatioDark">
+			</span>
+			
+			<span>
+				<label for="ringToGapRatioLight">Light Ring to Gap Ratio</label>
+				<input type="number" id="ringToGapRatioLight">
+			</span>
+
+			<span>
+				<label for="numRingsDark">Dark Number of Rings</label>
+				<input type="number" id="numRingsDark">
+			</span>
+
+			<span>
+				<label for="numRingsLight">Light Number of Rings</label>
+				<input type="number" id="numRingsLight">
+			</span>
+
+			<span>
+				<label for="patternDark">Dark Tile Pattern</label>
+				<select class="enum" enum="TilePattern" selected="1" id="patternDark">
+				</select>
+			</span>
+
+			<span>
+				<label for="patternLight">Light Tile Pattern</label>
+				<select class="enum" enum="TilePattern" selected="1" id="patternLight">
+				</select>
+			</span>
+		</div>
+
+		<br>
+		Press Enter to save as a full-size png.
+
+		<canvas id="defaultCanvas0"></canvas>
+	</main>
+
+	<script src="../p5Utils/index.js"></script>
+	<script src="out/sketch.js"></script>
+
+</body>
+</html>

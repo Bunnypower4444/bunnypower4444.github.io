@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
+    "pretty": true,
+    "outDir": "out",
+    "rootDir": "./src"
+  },
+  "references": [
+    { "path": "../../p5Utils" }
+  ],
+  "include": [
+    "src/*.ts",
+    "src/**/*.ts"
+  ],
+  "compileOnSave": true,
+}
