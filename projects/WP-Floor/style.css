@@ -14,3 +14,8 @@ canvas
   padding: 10px;
   white-space: nowrap;
 }
+
+input[type="number"]
+{
+  width: 50px;
+}

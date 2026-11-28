@@ -41,9 +41,9 @@ const FloorSettings = {
     }
 };
 const WindowAspect = 7 / 5;
-const WindowWidth = 1000;
+const WindowWidth = 7000;
 const ViewingWindowWidth = 1000;
-const RealCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, WindowWidth);
+let realCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, WindowWidth);
 const ViewingCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, ViewingWindowWidth);
 let viewingPixelDensity;
 function setup() {
@@ -137,7 +137,7 @@ function feetToPixels() {
 //#region Input
 function keyPressed() {
     if (keyCode == ENTER) {
-        resizeCanvas(RealCanvasSize.x, RealCanvasSize.y);
+        resizeCanvas(realCanvasSize.x, realCanvasSize.y);
         pixelDensity(1);
         redraw();
         saveCanvas("floor_" + getDateStr(new Date()), "png");
@@ -213,5 +213,14 @@ function settingChanged(inputElement) {
     //@ts-expect-error
     FloorSettings[FloorType[settingsContainer.id]][inputElement.id] = value;
     redraw();
+}
+const ImageWidthInput = document.getElementById("imageWidthInput");
+ImageWidthInput.defaultValue = (ImageWidthInput.value = realCanvasSize.x.toString());
+ImageWidthInput.oninput = () => changeImageSize(Number.parseInt(ImageWidthInput.value));
+const ImageHeightDisplay = document.getElementById("imageHeightDisplay");
+ImageHeightDisplay.textContent = realCanvasSize.y.toString();
+function changeImageSize(newWidth) {
+    realCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, newWidth);
+    ImageHeightDisplay.textContent = Math.floor(realCanvasSize.y).toString();
 }
 //#endregion
