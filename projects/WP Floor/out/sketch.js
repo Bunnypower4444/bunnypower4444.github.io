@@ -47,7 +47,7 @@ const RealCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, WindowWidt
 const ViewingCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, ViewingWindowWidth);
 let viewingPixelDensity;
 function setup() {
-    createCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y);
+    createCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y, document.getElementById("defaultCanvas0"));
     noLoop();
     viewingPixelDensity = pixelDensity();
     angleMode(RADIANS);

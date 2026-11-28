@@ -85,7 +85,7 @@ let viewingPixelDensity: number;
 
 function setup()
 {
-    createCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y);
+    createCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y, document.getElementById("defaultCanvas0") as HTMLCanvasElement);
     
     noLoop();
     viewingPixelDensity = pixelDensity();
