@@ -250,6 +250,8 @@ function floorTypeChanged(newType: FloorType)
 {
     if (floorType != newType)
     {
+        document.getElementById(FloorType[floorType])?.classList.add("hidden");
+        document.getElementById(FloorType[newType])?.classList.remove("hidden");
         floorType = newType;
 
         redraw();
@@ -259,6 +261,8 @@ function floorTypeChanged(newType: FloorType)
 document.querySelectorAll(".floorSettings").forEach(
     element =>
     {
+        element.classList.add("hidden");
+        
         let id = element.id as keyof typeof FloorType;
         document.querySelectorAll(`#${id} input, #${id} select`).forEach(
             childElement =>
@@ -271,6 +275,8 @@ document.querySelectorAll(".floorSettings").forEach(
         );
     }
 );
+
+document.getElementById(FloorType[floorType])?.classList.remove("hidden");
 
 document.querySelectorAll("select.enum").forEach(
     element =>

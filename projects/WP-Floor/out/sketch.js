@@ -154,11 +154,14 @@ function getDateStr(date) {
 }
 function floorTypeChanged(newType) {
     if (floorType != newType) {
+        document.getElementById(FloorType[floorType])?.classList.add("hidden");
+        document.getElementById(FloorType[newType])?.classList.remove("hidden");
         floorType = newType;
         redraw();
     }
 }
 document.querySelectorAll(".floorSettings").forEach(element => {
+    element.classList.add("hidden");
     let id = element.id;
     document.querySelectorAll(`#${id} input, #${id} select`).forEach(childElement => {
         let inputElement = childElement;
@@ -167,6 +170,7 @@ document.querySelectorAll(".floorSettings").forEach(element => {
         inputElement.value = FloorSettings[FloorType[id]][inputElement.id];
     });
 });
+document.getElementById(FloorType[floorType])?.classList.remove("hidden");
 document.querySelectorAll("select.enum").forEach(element => {
     let select = element;
     console.log(select);
