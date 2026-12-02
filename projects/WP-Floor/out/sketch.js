@@ -1,3 +1,4 @@
+"use strict";
 //#region Imports
 var Vector2 = p5Utils.Vector2;
 //#endregion
@@ -14,6 +15,16 @@ let floorType = FloorType.Restaurant;
 // (num rings; ring to gap ratio; pattern (square rings, square dots, dots, flower rings (hard to make tho)))
 //  => different for light and dark
 // occasionally have special tiles that we hand draw
+/**
+ * TODO:
+ *  - large grid
+ *  - instead of using ID for which settings (also applies to the settings containers),
+ *      use another attribute
+ *      - sliders and text inputs can update each with IDs
+ *  - Large grid
+ *      - Grid size determines the range for x and y slider
+ *      - Upload image for custom tiles?
+ */
 var TilePattern;
 (function (TilePattern) {
     TilePattern[TilePattern["None"] = 0] = "None";
@@ -21,7 +32,6 @@ var TilePattern;
 })(TilePattern || (TilePattern = {}));
 const FloorSettings = {
     [FloorType.Restaurant]: {
-        offset: Vector2.zero,
         tileDiagonal: 5,
         bgDark: "#6B3524",
         bgLight: "#8B4831",
@@ -32,7 +42,11 @@ const FloorSettings = {
         numRingsDark: 5,
         numRingsLight: 5,
         patternDark: TilePattern.Square,
-        patternLight: TilePattern.Square
+        patternLight: TilePattern.Square,
+        transparent: false,
+        largeGridSize: 5,
+        largeGridOffsetX: 0,
+        largeGridOffsetY: 0
     },
     [FloorType.Kitchen]: {
         lineColor: "#000000",
@@ -64,39 +78,71 @@ function draw() {
     }
 }
 function drawRestaurant() {
-    background(0);
-    push();
     const Settings = FloorSettings[FloorType.Restaurant];
     const TileDiagonal = Settings.tileDiagonal * feetToPixels();
     const TileSideLength = TileDiagonal / Math.SQRT2;
-    for (let y = height - TileDiagonal / 2; y > -TileDiagonal / 2; y -= TileDiagonal)
-        for (let x = width; x > -TileDiagonal / 2; x -= TileDiagonal) {
+    if (Settings.transparent)
+        clear();
+    else
+        background(Settings.bgDark);
+    if (TileDiagonal <= 0)
+        return;
+    // YO LINEAR ALGEBRA CLUTCH BROO
+    function isLargeGrid(x, y) {
+        if (Settings.largeGridSize <= 2)
+            return true;
+        // in terms of u and v coordinate system, which is diagonal (one unit = one side length)
+        // (0.5, -0.5) bottom right
+        let ihat = new Vector2(-1, 1);
+        let jhat = new Vector2(1, 1);
+        let translation = new Vector2(0.5, -0.5);
+        let uv = ihat.mult(x).add(jhat.mult(y)).add(translation);
+        return ((uv.x - Settings.largeGridOffsetX) % (Settings.largeGridSize - 1) == 0) ||
+            ((uv.y - Settings.largeGridOffsetY) % (Settings.largeGridSize - 1) == 0);
+    }
+    push();
+    rectMode(CENTER);
+    // the diagonal of one tile is one unit for x and y; 0, 0 is bottom right corner
+    let x = 0, y = 0.5;
+    for (let screenY = height - TileDiagonal / 2; screenY > -TileDiagonal / 2; screenY -= TileDiagonal, y++)
+        for (let screenX = width, x = 0; screenX > -TileDiagonal / 2; screenX -= TileDiagonal, x++) {
             push();
-            translate(x, y);
+            translate(screenX, screenY);
             rotate(Math.PI / 4);
-            drawTile(0, 0, TileSideLength, Settings.patternLight, Settings.numRingsDark, Settings.ringToGapRatioDark, Settings.ringColorDark, Settings.bgLight);
+            if (!Settings.transparent) {
+                fill(Settings.bgLight);
+                strokeWeight(0);
+                square(0, 0, TileSideLength);
+            }
+            if (isLargeGrid(x, y))
+                drawTile(0, 0, TileSideLength, Settings.patternLight, Settings.numRingsDark, Settings.ringToGapRatioDark, Settings.ringColorDark);
             pop();
         }
-    for (let y = height; y > -TileDiagonal / 2; y -= TileDiagonal)
-        for (let x = width - TileDiagonal / 2; x > -TileDiagonal / 2; x -= TileDiagonal) {
+    x = 0.5;
+    y = 0;
+    for (let screenY = height; screenY > -TileDiagonal / 2; screenY -= TileDiagonal, y++)
+        for (let screenX = width - TileDiagonal / 2, x = 0.5; screenX > -TileDiagonal / 2; screenX -= TileDiagonal, x++) {
             push();
-            translate(x, y);
+            translate(screenX, screenY);
             rotate(Math.PI / 4);
-            drawTile(0, 0, TileSideLength, Settings.patternDark, Settings.numRingsLight, Settings.ringToGapRatioLight, Settings.ringColorLight, Settings.bgDark);
+            if (!Settings.transparent) {
+                fill(Settings.bgDark);
+                strokeWeight(0);
+                square(0, 0, TileSideLength);
+            }
+            if (isLargeGrid(x, y))
+                drawTile(0, 0, TileSideLength, Settings.patternDark, Settings.numRingsLight, Settings.ringToGapRatioLight, Settings.ringColorLight);
             pop();
         }
     pop();
 }
 let tileCanvas;
-function drawTile(x, y, tileSize, tilePattern, numRings, ringToGapRatio, colorRings, colorBg) {
+function drawTile(x, y, tileSize, tilePattern, numRings, ringToGapRatio, colorRings) {
     // const StrokeWeight = tileSize / (2 * (2 * numRings + 1));
     const StrokeWeight = tileSize * ringToGapRatio / (2 * (ringToGapRatio * numRings + numRings + 1));
     const GapWidth = StrokeWeight / ringToGapRatio;
     push();
-    fill(colorBg);
     rectMode(CENTER);
-    strokeWeight(0);
-    square(x, y, tileSize);
     // createGraphics(tileSize, tileSize);
     switch (tilePattern) {
         case TilePattern.None:
@@ -116,9 +162,9 @@ function drawKitchen() {
     const Settings = FloorSettings[FloorType.Kitchen];
     const TileSideLength = Settings.tileSize * feetToPixels();
     const StrokeWeight = Settings.strokeWeight * feetToPixels();
-    erase();
-    rect(0, 0, width, height);
-    noErase();
+    clear();
+    if (TileSideLength <= 0)
+        return;
     push();
     stroke(Settings.lineColor);
     strokeWeight(StrokeWeight);
@@ -134,17 +180,15 @@ function feetToPixels() {
     return width / 70;
 }
 //#endregion
-//#region Input
-function keyPressed() {
-    if (keyCode == ENTER) {
-        resizeCanvas(realCanvasSize.x, realCanvasSize.y);
-        pixelDensity(1);
-        redraw();
-        saveCanvas("floor_" + getDateStr(new Date()), "png");
-        pixelDensity(viewingPixelDensity);
-        resizeCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y);
-        redraw();
-    }
+//#region I/O
+function exportCanvas() {
+    resizeCanvas(realCanvasSize.x, realCanvasSize.y);
+    pixelDensity(1);
+    redraw();
+    saveCanvas("floor_" + getDateStr(new Date()), "png");
+    pixelDensity(viewingPixelDensity);
+    resizeCanvas(ViewingCanvasSize.x, ViewingCanvasSize.y);
+    redraw();
 }
 function getDateStr(date) {
     let dayString = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear() % 100}`;
@@ -160,17 +204,7 @@ function floorTypeChanged(newType) {
         redraw();
     }
 }
-document.querySelectorAll(".floorSettings").forEach(element => {
-    element.classList.add("hidden");
-    let id = element.id;
-    document.querySelectorAll(`#${id} input, #${id} select`).forEach(childElement => {
-        let inputElement = childElement;
-        inputElement.oninput = () => settingChanged(inputElement);
-        //@ts-expect-error
-        inputElement.value = FloorSettings[FloorType[id]][inputElement.id];
-    });
-});
-document.getElementById(FloorType[floorType])?.classList.remove("hidden");
+// Adds the options to enum selects and sets the appropriate selected element
 document.querySelectorAll("select.enum").forEach(element => {
     let select = element;
     console.log(select);
@@ -195,6 +229,28 @@ document.querySelectorAll("select.enum").forEach(element => {
         select.appendChild(option);
     });
 });
+const INPUT_SETTING_ATTR = "setting";
+function getSettingForInput(element) {
+    return element.getAttribute(INPUT_SETTING_ATTR) ?? element.id;
+}
+// Hides all floor settings containers and adds event listeners to all settings inside them
+document.querySelectorAll(".floorSettings").forEach(element => {
+    element.classList.add("hidden");
+    let id = element.id;
+    document.querySelectorAll(`#${id} input, #${id} select`).forEach(childElement => {
+        let inputElement = childElement;
+        inputElement.addEventListener("input", () => settingChanged(inputElement));
+        let settingName = getSettingForInput(inputElement);
+        if (inputElement instanceof HTMLInputElement && inputElement.type == "checkbox") {
+            //@ts-expect-error
+            inputElement.checked = FloorSettings[FloorType[id]][settingName];
+        }
+        else
+            //@ts-expect-error
+            inputElement.value = FloorSettings[FloorType[id]][settingName];
+    });
+});
+document.getElementById(FloorType[floorType])?.classList.remove("hidden");
 // for select elements, a number format can be specified by adding the attribute "number" to the select element
 function settingChanged(inputElement) {
     let settingsContainer = inputElement;
@@ -207,20 +263,33 @@ function settingChanged(inputElement) {
         throw new Error("Could not find parent settings container");
     let value;
     if (inputElement instanceof HTMLInputElement) {
-        value = inputElement.type == "number"
-            ? Number.parseFloat(inputElement.value) : inputElement.value;
+        switch (inputElement.type) {
+            case "number":
+            case "range":
+                value = Number.parseFloat(inputElement.value);
+                break;
+            case "checkbox":
+                value = inputElement.checked;
+                break;
+            default:
+                value = inputElement.value;
+                break;
+        }
     }
     else {
         value = inputElement.hasAttribute("number") || inputElement.classList.contains("enum")
             ? Number.parseFloat(inputElement.value) : inputElement.value;
     }
     //@ts-expect-error
-    FloorSettings[FloorType[settingsContainer.id]][inputElement.id] = value;
+    FloorSettings[FloorType[settingsContainer.id]][getSettingForInput(inputElement)] = value;
     redraw();
 }
-const ImageWidthInput = document.getElementById("imageWidthInput");
-ImageWidthInput.defaultValue = (ImageWidthInput.value = realCanvasSize.x.toString());
-ImageWidthInput.oninput = () => changeImageSize(Number.parseInt(ImageWidthInput.value));
+const ImageWidthInputs = document.getElementsByClassName("imageWidthInput");
+for (let e of ImageWidthInputs) {
+    let input = e;
+    input.defaultValue = (input.value = realCanvasSize.x.toString());
+    input.addEventListener("input", () => changeImageSize(Number.parseInt(input.value)));
+}
 const ImageHeightDisplay = document.getElementById("imageHeightDisplay");
 ImageHeightDisplay.textContent = realCanvasSize.y.toString();
 function changeImageSize(newWidth) {

@@ -19,59 +19,107 @@
 		<div class="floorSettings" id="Restaurant">
 			<span>
 				<label for="tileDiagonal">Tile Diagonal (ft)</label>
-				<input type="number" id="tileDiagonal">
+				<input type="range" id="tileDiagonal" min="0" max="70" step="0.5" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="tileDiagonal" min="0" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
+			<br>
+
 			<span>
-				<label for="bgDark">Dark Tile Background Color</label>
+				<label for="bgDark">Background Color A</label>
 				<input type="color" id="bgDark">
 			</span>
 
 			<span>
-				<label for="bgLight">Light Tile Background Color</label>
+				<label for="bgLight">Background Color B</label>
 				<input type="color" id="bgLight">
 			</span>
 
 			<span>
-				<label for="ringColorDark">Dark Ring Color</label>
-				<input type="color" id="ringColorDark">
-			</span>
-
-			<span>
-				<label for="ringColorLight">Light Ring Color</label>
+				<label for="ringColorLight">Ring Color A</label>
 				<input type="color" id="ringColorLight">
-			</span>
-
-			<span>
-				<label for="ringToGapRatioDark">Dark Ring to Gap Ratio</label>
-				<input type="number" id="ringToGapRatioDark">
 			</span>
 			
 			<span>
-				<label for="ringToGapRatioLight">Light Ring to Gap Ratio</label>
-				<input type="number" id="ringToGapRatioLight">
+				<label for="ringColorDark">Ring Color B</label>
+				<input type="color" id="ringColorDark">
+			</span>
+
+			<br>
+
+			<span>
+				<label for="ringToGapRatioLight">Ring to Gap Ratio A</label>
+				<input type="range" id="ringToGapRatioLight" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="ringToGapRatioLight" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
 			<span>
-				<label for="numRingsDark">Dark Number of Rings</label>
-				<input type="number" id="numRingsDark">
+				<label for="ringToGapRatioDark">Ring to Gap Ratio B</label>
+				<input type="range" id="ringToGapRatioDark" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="ringToGapRatioDark" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+
+			<br>
+			
+			<span>
+				<label for="numRingsLight">Number of Rings A</label>
+				<input type="range" id="numRingsLight" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="numRingsLight" min="0" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
 			<span>
-				<label for="numRingsLight">Light Number of Rings</label>
-				<input type="number" id="numRingsLight">
+				<label for="numRingsDark">Number of Rings B</label>
+				<input type="range" id="numRingsDark" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="numRingsDark" min="0" oninput="this.previousElementSibling.value = this.value;">
 			</span>
+			
+			<br>
 
 			<span>
-				<label for="patternDark">Dark Tile Pattern</label>
-				<select class="enum" enum="TilePattern" selected="1" id="patternDark">
+				<label for="patternDark">Tile Pattern A</label>
+				<select class="enum" enum="TilePattern" id="patternDark">
 				</select>
 			</span>
 
 			<span>
-				<label for="patternLight">Light Tile Pattern</label>
-				<select class="enum" enum="TilePattern" selected="1" id="patternLight">
+				<label for="patternLight">Tile Pattern B</label>
+				<select class="enum" enum="TilePattern" id="patternLight">
 				</select>
+			</span>
+
+			<span>
+				<label for="transparent">Transparent Background</label>
+				<input type="checkbox" id="transparent">
+			</span>
+
+			<br>
+
+			<span>
+				<label for="largeGridSize">Large Grid Size</label>
+				<input type="range" id="largeGridSize" min="0" max="15" step="1"
+					oninput = "this.nextElementSibling.value = this.value;
+						let x = document.getElementById('largeGridOffsetX');
+						x.min = -this.value; x.max = this.value;
+						let y = document.getElementById('largeGridOffsetY');
+						y.min = -this.value; y.max = this.value;">
+				<input type="number" setting="largeGridSize" min="0"
+					oninput = "this.previousElementSibling.value = this.value;
+						let x = document.getElementById('largeGridOffsetX');
+						x.min = -this.value; x.max = this.value;
+						let y = document.getElementById('largeGridOffsetY');
+						y.min = -this.value; y.max = this.value;">
+			</span>
+
+			<span>
+				<label for="largeGridOffsetX">Large Grid Offset X</label>
+				<input type="range" id="largeGridOffsetX" min="-5" max="5" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="largeGridOffsetX" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+
+			<span>
+				<label for="largeGridOffsetY">Large Grid Offset Y</label>
+				<input type="range" id="largeGridOffsetY" min="-5" max="5" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="largeGridOffsetY" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 		</div>
 
@@ -83,17 +131,23 @@
 
 			<span>
 				<label for="tileSize">Tile Size (ft)</label>
-				<input type="number" id="tileSize">
+				<input type="range" id="tileSize" min="0" max="30" step="0.025" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="tileSize" min="0" step="0.5" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
 			<span>
 				<label for="strokeWeight">Stroke Weight (ft)</label>
-				<input type="number" id="strokeWeight">
+				<input type="range" id="strokeWeight" min="0" max="2" step="0.005" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="strokeWeight" min="0" step="0.01" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 		</div>
 
 		<br>
-		Press Enter to save as a full-size png (<input id="imageWidthInput" type="number">px by <b><span id="imageHeightDisplay"></span></b>px).
+		<button onclick="exportCanvas();">Export</button>
+		(
+			<input type="range" class="imageWidthInput" min="0" max="14000" step="100" oninput="this.nextElementSibling.value = this.value;">
+			<input class="imageWidthInput" type="number" min="0" oninput="this.previousElementSibling.value = this.value;">
+			px by <b><span id="imageHeightDisplay"></span></b>px).
 
 		<canvas id="defaultCanvas0"></canvas>
 	</main>
