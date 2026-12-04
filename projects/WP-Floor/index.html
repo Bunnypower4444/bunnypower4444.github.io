@@ -26,66 +26,82 @@
 			<br>
 
 			<span>
-				<label for="bgDark">Background Color A</label>
-				<input type="color" id="bgDark">
+				<label for="bgA">Background Color A</label>
+				<input type="color" id="bgA">
 			</span>
 
 			<span>
-				<label for="bgLight">Background Color B</label>
-				<input type="color" id="bgLight">
+				<label for="bgB">Background Color B</label>
+				<input type="color" id="bgB">
 			</span>
 
 			<span>
-				<label for="ringColorLight">Ring Color A</label>
-				<input type="color" id="ringColorLight">
+				<label for="ringColorA">Ring Color A</label>
+				<input type="color" id="ringColorA">
 			</span>
 			
 			<span>
-				<label for="ringColorDark">Ring Color B</label>
-				<input type="color" id="ringColorDark">
-			</span>
-
-			<br>
-
-			<span>
-				<label for="ringToGapRatioLight">Ring to Gap Ratio A</label>
-				<input type="range" id="ringToGapRatioLight" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
-				<input type="number" setting="ringToGapRatioLight" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
-			</span>
-
-			<span>
-				<label for="ringToGapRatioDark">Ring to Gap Ratio B</label>
-				<input type="range" id="ringToGapRatioDark" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
-				<input type="number" setting="ringToGapRatioDark" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
+				<label for="ringColorB">Ring Color B</label>
+				<input type="color" id="ringColorB">
 			</span>
 
 			<br>
 			
 			<span>
-				<label for="numRingsLight">Number of Rings A</label>
-				<input type="range" id="numRingsLight" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
-				<input type="number" setting="numRingsLight" min="0" oninput="this.previousElementSibling.value = this.value;">
+				<label for="ringToGapRatioA">Ring to Gap Ratio A</label>
+				<input type="range" id="ringToGapRatioA" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="ringToGapRatioA" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
 			<span>
-				<label for="numRingsDark">Number of Rings B</label>
-				<input type="range" id="numRingsDark" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
-				<input type="number" setting="numRingsDark" min="0" oninput="this.previousElementSibling.value = this.value;">
+				<label for="ringToGapRatioB">Ring to Gap Ratio B</label>
+				<input type="range" id="ringToGapRatioB" min="0" max="5" step="0.05" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="ringToGapRatioB" min="0" step="0.1" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+
+			<br>
+			
+			<span>
+				<label for="numRingsA">Number of Rings A</label>
+				<input type="range" id="numRingsA" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="numRingsA" min="0" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+
+			<span>
+				<label for="numRingsB">Number of Rings B</label>
+				<input type="range" id="numRingsB" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="numRingsB" min="0" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+
+			<br>
+			
+			<span>
+				<label for="skipRingsA">Skip Rings A</label>
+				<input type="range" id="skipRingsA" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="skipRingsA" min="0" oninput="this.previousElementSibling.value = this.value;">
+			</span>
+			
+			<span>
+				<label for="skipRingsB">Skip Rings B</label>
+				<input type="range" id="skipRingsB" min="0" max="15" step="1" oninput="this.nextElementSibling.value = this.value;">
+				<input type="number" setting="skipRingsB" min="0" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 			
 			<br>
-
+			
 			<span>
-				<label for="patternDark">Tile Pattern A</label>
-				<select class="enum" enum="TilePattern" id="patternDark">
+				<label for="patternA">Tile Pattern A</label>
+				<select class="enum" enum="TilePattern" id="patternA">
 				</select>
 			</span>
 
 			<span>
-				<label for="patternLight">Tile Pattern B</label>
-				<select class="enum" enum="TilePattern" id="patternLight">
+				<label for="patternB">Tile Pattern B</label>
+				<select class="enum" enum="TilePattern" id="patternB">
 				</select>
 			</span>
+
+			<button onclick="swapRestaurantTiles();">Swap A/B</button>
 
 			<span>
 				<label for="transparent">Transparent Background</label>
@@ -111,13 +127,13 @@
 			</span>
 
 			<span>
-				<label for="largeGridOffsetX">Large Grid Offset X</label>
+				<label for="largeGridOffsetX">Large Grid Offset Up Right</label>
 				<input type="range" id="largeGridOffsetX" min="-5" max="5" step="1" oninput="this.nextElementSibling.value = this.value;">
 				<input type="number" setting="largeGridOffsetX" oninput="this.previousElementSibling.value = this.value;">
 			</span>
 
 			<span>
-				<label for="largeGridOffsetY">Large Grid Offset Y</label>
+				<label for="largeGridOffsetY">Large Grid Offset Up Left</label>
 				<input type="range" id="largeGridOffsetY" min="-5" max="5" step="1" oninput="this.nextElementSibling.value = this.value;">
 				<input type="number" setting="largeGridOffsetY" oninput="this.previousElementSibling.value = this.value;">
 			</span>

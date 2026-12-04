@@ -10,6 +10,7 @@ import Vector2 = p5Utils.Vector2;
 enum FloorType { Restaurant, Kitchen }
 
 let floorType = FloorType.Restaurant;
+let flowerImg: any;
 
 //#endregion
 
@@ -38,22 +39,23 @@ const FloorSettings =
     [FloorType.Restaurant]:
     {
         tileDiagonal: 5,
-        bgDark: "#6B3524",
-        bgLight: "#8B4831",
-        ringColorDark: "#6B3524",
-        ringColorLight: "#8B4831",
-        ringToGapRatioDark: 0.5,
-        ringToGapRatioLight: 0.5,
-        numRingsDark: 5,
-        numRingsLight: 5,
-        patternDark: TilePattern.Square,
-        patternLight: TilePattern.Square,
+        bgA: "#6B3524",
+        bgB: "#8B4831",
+        ringColorA: "#8B4831",
+        ringColorB: "#6B3524",
+        ringToGapRatioA: 0.25,
+        ringToGapRatioB: 0.5,
+        numRingsA: 3,
+        numRingsB: 5,
+        skipRingsA: 0,
+        skipRingsB: 0,
+        patternA: TilePattern.Square,
+        patternB: TilePattern.Square,
         transparent: false,
 
         largeGridSize: 5,
-        largeGridOffsetX: 0,
+        largeGridOffsetX: 1,
         largeGridOffsetY: 0
-
     },
 
     [FloorType.Kitchen]:
@@ -72,6 +74,11 @@ let realCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, WindowWidth)
 const ViewingCanvasSize = p5Utils.CanvasUtils.aspectToSize(WindowAspect, ViewingWindowWidth);
 
 let viewingPixelDensity: number;
+
+function preload()
+{
+    flowerImg = loadImage("flower3.png");
+}
 
 function setup()
 {
@@ -107,7 +114,7 @@ function drawRestaurant()
     if (Settings.transparent)
         clear();
     else
-        background(Settings.bgDark);
+        background(Settings.bgA);
     
     if (TileDiagonal <= 0)
         return;
@@ -126,8 +133,44 @@ function drawRestaurant()
 
         let uv = ihat.mult(x).add(jhat.mult(y)).add(translation);
 
-        return ((uv.x - Settings.largeGridOffsetX) % (Settings.largeGridSize - 1) == 0) ||
+        return ((uv.x - Settings.largeGridOffsetX) % (Settings.largeGridSize - 1) == 0) !==
             ((uv.y - Settings.largeGridOffsetY) % (Settings.largeGridSize - 1) == 0);
+    }
+
+    function isLargeGridCenter(x: number, y: number)
+    {
+        if (Settings.largeGridSize <= 2 || Settings.largeGridSize % 2 == 0)
+            return false;
+
+        // in terms of u and v coordinate system, which is diagonal (one unit = one side length)
+        // (0.5, -0.5) bottom right
+        let ihat = new Vector2(-1, 1);
+        let jhat = new Vector2(1, 1);
+        let translation = new Vector2(0.5, -0.5);
+
+        let uv = ihat.mult(x).add(jhat.mult(y)).add(translation);
+
+        let s = Settings.largeGridSize - 1;
+        return Math.abs(uv.x - Settings.largeGridOffsetX) % s == s / 2 &&
+            Math.abs(uv.y - Settings.largeGridOffsetY) % s == s / 2;
+    }
+
+    function isLargeGridCorner(x: number, y: number)
+    {
+        if (Settings.largeGridSize <= 2 || Settings.largeGridSize % 2 == 0)
+            return false;
+
+        // in terms of u and v coordinate system, which is diagonal (one unit = one side length)
+        // (0.5, -0.5) bottom right
+        let ihat = new Vector2(-1, 1);
+        let jhat = new Vector2(1, 1);
+        let translation = new Vector2(0.5, -0.5);
+
+        let uv = ihat.mult(x).add(jhat.mult(y)).add(translation);
+
+        let s = Settings.largeGridSize - 1;
+        return (uv.x - Settings.largeGridOffsetX) % s == 0 &&
+            (uv.y - Settings.largeGridOffsetY) % s == 0;
     }
     
     push();
@@ -145,14 +188,16 @@ function drawRestaurant()
 
         if (!Settings.transparent)
         {
-            fill(Settings.bgLight);
+            fill(Settings.bgB);
             strokeWeight(0);
             square(0, 0, TileSideLength);
         }
 
-        if (isLargeGrid(x, y))
-            drawTile(0, 0, TileSideLength, Settings.patternLight,
-                Settings.numRingsDark, Settings.ringToGapRatioDark, Settings.ringColorDark);
+        if (isLargeGrid(x, y) || isLargeGridCorner(x, y))
+            drawTile(0, 0, TileSideLength, Settings.patternB,
+                Settings.numRingsB, Settings.skipRingsB, Settings.ringToGapRatioB, Settings.ringColorB);
+        else if (isLargeGridCenter(x, y))
+            drawFlowerTile(0, 0, TileSideLength, Settings.ringColorB);
 
         pop();
     }
@@ -168,14 +213,16 @@ function drawRestaurant()
 
         if (!Settings.transparent)
         {
-            fill(Settings.bgDark);
+            fill(Settings.bgA);
             strokeWeight(0);
             square(0, 0, TileSideLength);
         }        
 
-        if (isLargeGrid(x, y))
-            drawTile(0, 0, TileSideLength, Settings.patternDark,
-                Settings.numRingsLight, Settings.ringToGapRatioLight, Settings.ringColorLight);
+        if (isLargeGrid(x, y) || isLargeGridCorner(x, y))
+            drawTile(0, 0, TileSideLength, Settings.patternA,
+                Settings.numRingsA, Settings.skipRingsA, Settings.ringToGapRatioA, Settings.ringColorA);
+        else if (isLargeGridCenter(x, y))
+            drawFlowerTile(0, 0, TileSideLength, Settings.ringColorA);
 
         pop();
     }
@@ -185,7 +232,7 @@ function drawRestaurant()
 
 let tileCanvas: Graphics;
 
-function drawTile(x: number, y: number, tileSize: number, tilePattern: TilePattern, numRings: number, ringToGapRatio: number, colorRings: ColorLike)
+function drawTile(x: number, y: number, tileSize: number, tilePattern: TilePattern, numRings: number, skipRings: number, ringToGapRatio: number, colorRings: ColorLike)
 {
     // const StrokeWeight = tileSize / (2 * (2 * numRings + 1));
     const StrokeWeight = tileSize * ringToGapRatio / (2 * (ringToGapRatio * numRings + numRings + 1));
@@ -207,12 +254,24 @@ function drawTile(x: number, y: number, tileSize: number, tilePattern: TilePatte
             strokeWeight(StrokeWeight);
             stroke(colorRings);
     
-            for (let i = 0; i < numRings; i++)
+            for (let i = skipRings; i < numRings; i++)
             {
                 square(x, y, (2 * i + 1) * StrokeWeight + (2 * i + 2) * GapWidth);
             }
             break;
     }
+
+    pop();
+}
+
+function drawFlowerTile(x: number, y: number, tileSize: number, colorRings: ColorLike)
+{
+    push();
+
+    imageMode(CENTER);
+    tint(colorRings as string);
+
+    image(flowerImg, x, y, tileSize, tileSize);
 
     pop();
 }
@@ -412,6 +471,48 @@ function settingChanged(inputElement: HTMLInputElement | HTMLSelectElement)
     FloorSettings[
         FloorType[settingsContainer.id as keyof typeof FloorType]
     ][getSettingForInput(inputElement)] = value;
+
+    redraw();
+}
+
+function swapRestaurantTiles()
+{
+    const Settings = FloorSettings[FloorType.Restaurant];
+    let a =
+    {
+        ringToGapRatio: Settings.ringToGapRatioA,
+        numRings: Settings.numRingsA,
+        skipRings: Settings.skipRingsA,
+        pattern: Settings.patternA
+    };
+
+    Settings.ringToGapRatioA = Settings.ringToGapRatioB;
+    Settings.numRingsA = Settings.numRingsB;
+    Settings.skipRingsA = Settings.skipRingsB;
+    Settings.patternA = Settings.patternB;
+
+    Settings.ringToGapRatioB = a.ringToGapRatio;
+    Settings.numRingsB = a.numRings;
+    Settings.skipRingsB = a.skipRings;
+    Settings.patternB = a.pattern;
+
+    document.querySelectorAll(`#Restaurant input, #Restaurant select`).forEach(
+        childElement =>
+        {
+            let inputElement = childElement as HTMLInputElement | HTMLSelectElement;
+
+            let settingName = getSettingForInput(inputElement);
+            
+            if (inputElement instanceof HTMLInputElement && inputElement.type == "checkbox")
+            {
+                //@ts-expect-error
+                inputElement.checked = FloorSettings[FloorType.Restaurant][settingName] as boolean;
+            }
+            else
+                //@ts-expect-error
+                inputElement.value = FloorSettings[FloorType.Restaurant][settingName];
+        }
+    );
 
     redraw();
 }
